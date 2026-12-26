@@ -66,22 +66,30 @@ private theorem odd437_free_sym (K : ℕ) :
   have h3 : 19 ^ 3 * 23 ^ 2 = 3628411 := by norm_num
   rw [pow_mul, pow_mul, ← mul_pow, h3]
 
-private theorem prod_two_pow_eq {a b c d e f : ℕ}
-    (ha : a = 19) (hb : b = 23) (hc : c = 3 * e) (hd : d = 2 * e) (hf : f = 3628411 ^ (2 * e)) :
-    a ^ (2 * c) * b ^ (2 * d) = f := by
-  subst ha hb hc hd hf
-  exact odd437_mod_sym e
+private theorem odd437_prod_mod (K : ℕ) :
+    (∏ i : Fin 2, recordOddPrimes 1 i ^ (2 * (![3 * K, 2 * K] i))) = 3628411 ^ (2 * K) := by
+  rw [Fin.prod_univ_two]
+  have hp0 : recordOddPrimes 1 0 = 19 := by decide
+  have hp1 : recordOddPrimes 1 1 = 23 := by decide
+  simp only [hp0, hp1, Matrix.cons_val_zero, Matrix.cons_val_one]
+  exact odd437_mod_sym K
 
-private theorem prod_two_free_eq {a b c d e f : ℕ}
-    (ha : a = 19) (hb : b = 23) (hc : c = 3 * e) (hd : d = 2 * e) (hf : f = 3628411 ^ e) :
-    a ^ c * b ^ d = f := by
-  subst ha hb hc hd hf
-  exact odd437_free_sym e
+private theorem odd437_prod_free (K : ℕ) :
+    (∏ i : Fin 2, recordOddPrimes 1 i ^ (![3 * K, 2 * K] i)) = 3628411 ^ K := by
+  rw [Fin.prod_univ_two]
+  have hp0 : recordOddPrimes 1 0 = 19 := by decide
+  have hp1 : recordOddPrimes 1 1 = 23 := by decide
+  simp only [hp0, hp1, Matrix.cons_val_zero, Matrix.cons_val_one]
+  exact odd437_free_sym K
 
 theorem componentBases_seven : componentBases 7 = 3628411 ^ (2 * odd437Depth) := by
   rw [componentBases]
   exact congrArg₂ HPow.hPow (by decide : componentRoots 7 = 3628411)
     (congrArg (2 * ·) (by decide : componentDepths 7 = odd437Depth))
+
+theorem recordOddDepths_one : recordOddDepths 1 = ![3 * odd437Depth, 2 * odd437Depth] := by
+  unfold recordOddDepths
+  rw [Matrix.cons_val_one, Matrix.cons_val_zero]
 
 theorem recordOddFree_one : recordOddFree 1 = 3628411 ^ odd437Depth := by
   unfold recordOddFree
@@ -107,11 +115,9 @@ theorem recordOdd_modulus (j : Fin 2) :
     rw [hp0, hp1, hd0, hd1, hidx, componentBases, hr6, hcd6]
     norm_num
   · have h1 : (⟨0 + 1, hn⟩ : Fin 2) = 1 := rfl
-    rw [h1, Fin.prod_univ_two]
-    refine prod_two_pow_eq (e := odd437Depth) (by decide) (by decide) (by decide) (by decide) ?_
     have hidx : recordOddIndex 1 = 7 := by decide
-    rw [hidx]
-    exact componentBases_seven
+    rw [h1, recordOddDepths_one, hidx, componentBases_seven]
+    exact odd437_prod_mod odd437Depth
   · omega
 
 theorem recordOdd_free_factor (j : Fin 2) :
@@ -126,9 +132,8 @@ theorem recordOdd_free_factor (j : Fin 2) :
     rw [hp0, hp1, hd0, hd1, recordOddFree_zero]
     norm_num
   · have h1 : (⟨0 + 1, hn⟩ : Fin 2) = 1 := rfl
-    rw [h1, Fin.prod_univ_two]
-    refine prod_two_free_eq (e := odd437Depth) (by decide) (by decide) (by decide) (by decide) ?_
-    exact recordOddFree_one
+    rw [h1, recordOddDepths_one, recordOddFree_one]
+    exact odd437_prod_free odd437Depth
   · omega
 
 /-- Construct either record odd component from its correlated low support. -/
