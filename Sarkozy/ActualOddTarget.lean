@@ -82,8 +82,8 @@ theorem record_exponent_of_actual_odd_checks
       Odd215.point Odd215.start Odd215.width Odd215.denominator_pos
       Odd215.point_bounds Odd215.point_injective Odd215.width_bounds
       Odd215.endpoint_bound horder215 (by
-        change ((215^6 : ℕ) : ℝ)^targetExponent ≤ (215^3 : ℕ) *
-          ∑ k : Fin 4913, ((Odd215.width k : ℝ)/Odd215.denominator)^(componentPowers 6)
+        have hcb : componentBases (recordOddIndex 0) = 215 ^ 6 := by decide
+        rw [hcb, recordOddFree_zero]
         simpa only [Nat.cast_pow, Nat.cast_ofNat] using hmoment215)
   obtain ⟨C1,a1,w1,hC1,hgeom1,hord1,hmom1⟩ :=
     record_odd437_interval_of_overlap_checks 3645 Odd437.denominator

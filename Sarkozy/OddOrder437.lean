@@ -20,6 +20,10 @@ noncomputable section
 
 def row (k : Fin 3645) : Entry := rows.get (Fin.cast rows_size.symm k)
 
+private theorem row_cast (i : Fin rows.length) : row (Fin.cast rows_size i) = rows.get i := by
+  unfold row
+  exact congrArg rows.get (Fin.ext rfl)
+
 def point (k : Fin 3645) (c : Fin 2) : ℕ := ![(row k).1.1.1, (row k).1.1.2] c
 
 def start (k : Fin 3645) : ℕ := (row k).1.2.1
@@ -83,7 +87,8 @@ theorem diff19_order : ∀ k l : Fin 3645, point k 0 ≠ point l 0 →
     rw [hval]
     refine ⟨Int.natCast_nonneg _, ?_⟩
     have hlt : (rows.get i).1.1.1 < 6859 := by
-      simpa only [row, Fin.cast_trans, Fin.cast_refl] using hb.1
+      rw [← row_cast i]
+      exact hb.1
     exact_mod_cast hlt
   have h := interval_diff0_order_of_checked_rows 19 23 3 2 (by decide) (by decide)
     rows G19 G23 endpointTable hbounds0 sources_checked targets_checked endpoints_sorted_checked
@@ -122,7 +127,8 @@ theorem env19_bound : ∀ k l : Fin 3645,
   have hend : ∀ i : Fin rows.length, (rows.get i).1.2.1 + (rows.get i).1.2.2 ≤ denominator := by
     intro i
     have hb := endpoint_bound (Fin.cast rows_size i)
-    simpa only [start, width, row, Fin.cast_trans, Fin.cast_refl] using hb
+    rw [start, width, row_cast i] at hb
+    exact hb
   exact env19_of_checks denominator rows minStart19 maxEnd19 hiWords19 loWords19
     hend env19_rows_bounded env19_pairs_valid
     (Fin.cast rows_size.symm k) (Fin.cast rows_size.symm l) hrel19
