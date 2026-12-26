@@ -65,8 +65,9 @@ theorem interval_certificate :
         ∑ x ∈ C, (w x)^(componentPowers 6) := by
   apply record_odd_interval_of_integer_checks 0 4913 denominator point start width
     denominator_pos point_bounds point_injective width_bounds endpoint_bound low_order
-  have hcb : componentBases (recordOddIndex 0) = 215 ^ 6 := by decide
-  rw [hcb, recordOddFree_zero]
+  have hidx : recordOddIndex 0 = 6 := by decide
+  have hcb : componentBases 6 = 215 ^ 6 := by decide
+  rw [hidx, hcb, recordOddFree_zero]
   simpa only [Nat.cast_pow, Nat.cast_ofNat] using target_moment
 
 end Sarkozy.OddOrder215
