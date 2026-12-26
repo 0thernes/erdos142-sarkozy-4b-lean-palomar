@@ -412,8 +412,16 @@ theorem record_odd437_interval_of_overlap_checks
   have hdepth_eq : odd437RepDepths (odd437Depth - 1) = recordOddDepths 1 := by
     funext c
     fin_cases c <;> decide
+  have hmod_eq : (∏ i, recordOddPrimes 1 i ^ (2 * odd437RepDepths (odd437Depth - 1) i)) =
+      componentBases 7 := by
+    have hidx : recordOddIndex 1 = 7 := by decide
+    rw [hdepth_eq, ← hidx]
+    exact recordOdd_modulus 1
+  have hfree_eq : (∏ i, recordOddPrimes 1 i ^ odd437RepDepths (odd437Depth - 1) i) =
+      recordOddFree 1 := by
+    rw [hdepth_eq]
+    exact recordOdd_free_factor 1
   obtain ⟨S, left, widthS, hgeom, hord, _, hmom⟩ := hrec
-  -- Transport along the definitional equality `odd437RepDepths (odd437Depth - 1) = recordOddDepths 1`
   have hLift : ∃ (C : Finset ℤ) (a w : ℤ → ℝ),
       C.card = S.card * recordOddFree 1 ∧
       (∀ x ∈ C, 0 ≤ x ∧ x < componentBases 7) ∧
@@ -424,14 +432,15 @@ theorem record_odd437_interval_of_overlap_checks
     have h := odd_prime_interval_lift (recordOddPrimes 1) (odd437RepDepths (odd437Depth - 1))
       (recordOddPrimes_prime 1) (recordOddPrimes_pos 1) (recordOddPrimes_coprime 1)
       S left widthS hgeom hord
-    rw [hdepth_eq] at h
-    simpa only [recordOdd_modulus 1, recordOdd_free_factor 1, recordOddIndex] using h
+    simpa only [hmod_eq, hfree_eq] using h
   obtain ⟨C, a, w, _, hC, hgeomC, hordC, hmomC⟩ := hLift
   refine ⟨C, a, w, hC, hgeomC, hordC, ?_⟩
   rw [hmomC, hmom]
   apply hmoment.trans
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
-  apply mul_le_mul_of_nonneg_right _ (by positivity)
+  apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg (recordOddFree 1))
+  have hsum_nonneg : 0 ≤ (∑ k : Fin n, ((width k : ℝ) / D) ^ (componentPowers 7)) ^ (odd437Depth - 1) :=
+    pow_nonneg (Finset.sum_nonneg fun k _ => Real.rpow_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) _) _
+  apply mul_le_mul_of_nonneg_right _ hsum_nonneg
   have hf_le1 : componentPowers 7 ≤ 1 := by
     change (681594816835784747804036 / 10000000000000000000000000 : ℝ) ≤ 1
     norm_num

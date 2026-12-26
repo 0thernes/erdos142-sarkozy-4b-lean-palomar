@@ -42,9 +42,9 @@ theorem target_moment :
         (∑ k : Fin 3645, ((width k : ℝ)/denominator)^(componentPowers 7)) ^ (odd437Depth - 1)) := by
   rw [componentBases_seven, recordOddFree_one]
   apply Odd437.moment_threshold.trans
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
-  apply pow_le_pow_left₀ (by positivity)
+  apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
+  apply mul_le_mul_of_nonneg_left _ (by norm_num)
+  apply pow_le_pow_left₀ (by norm_num)
   rw [moment_eq_histogram]
   exact Odd437.moment_histogram_lower_bound
 

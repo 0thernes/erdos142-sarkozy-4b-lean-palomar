@@ -103,10 +103,20 @@ theorem moment_threshold :
     ((3628411 ^ (2 * odd437Depth) : ℕ) : ℝ) ^ targetExponent ≤
       ((3628411 ^ odd437Depth : ℕ) : ℝ) *
         ((1 / 5 : ℝ) * (2431244473411592635100204305 / 1000000000000000000000000 : ℝ) ^ (odd437Depth - 1)) := by
-  have hbase_pos : (0 : ℝ) < ((3628411 ^ (2 * odd437Depth) : ℕ) : ℝ) := by positivity
+  have hbase_pos : (0 : ℝ) < ((3628411 ^ (2 * odd437Depth) : ℕ) : ℝ) :=
+    Nat.cast_pos.mpr (pow_pos (by decide) _)
+  have hfree_pos : (0 : ℝ) < ((3628411 ^ odd437Depth : ℕ) : ℝ) :=
+    Nat.cast_pos.mpr (pow_pos (by decide) _)
+  have hpow_pos : (0 : ℝ) <
+      (2431244473411592635100204305 / 1000000000000000000000000 : ℝ) ^ (odd437Depth - 1) :=
+    pow_pos (by norm_num) _
+  have htail_pos : (0 : ℝ) <
+      (1 / 5 : ℝ) * (2431244473411592635100204305 / 1000000000000000000000000 : ℝ) ^ (odd437Depth - 1) :=
+    mul_pos (by norm_num) hpow_pos
   have hrhs_pos : (0 : ℝ) <
       ((3628411 ^ odd437Depth : ℕ) : ℝ) *
-        ((1 / 5 : ℝ) * (2431244473411592635100204305 / 1000000000000000000000000 : ℝ) ^ (odd437Depth - 1)) := by positivity
+        ((1 / 5 : ℝ) * (2431244473411592635100204305 / 1000000000000000000000000 : ℝ) ^ (odd437Depth - 1)) :=
+    mul_pos hfree_pos htail_pos
   apply (Real.log_le_log_iff (Real.rpow_pos_of_pos hbase_pos _) hrhs_pos).mp
   have h5 : Real.log (5 : ℝ) ≤ 4 := by
     have := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 5)
@@ -114,8 +124,8 @@ theorem moment_threshold :
   have hinv5 : Real.log (1 / 5 : ℝ) = -Real.log 5 := by
     rw [one_div, Real.log_inv]
   rw [Real.log_rpow hbase_pos,
-    Real.log_mul (by positivity) (by positivity),
-    Real.log_mul (by positivity) (by positivity),
+    Real.log_mul (ne_of_gt hfree_pos) (ne_of_gt htail_pos),
+    Real.log_mul (by norm_num) (ne_of_gt hpow_pos),
     hinv5, Nat.cast_pow, Nat.cast_pow,
     Real.log_pow, Real.log_pow, Real.log_pow]
   have hl := lower_log_sum
