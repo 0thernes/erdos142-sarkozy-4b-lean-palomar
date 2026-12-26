@@ -11,14 +11,14 @@ lake build Sarkozy.Odd437StrictOrder
 lake build Sarkozy.Odd437Threshold
 lake build Sarkozy.OddOrderOverlap437
 lake build Sarkozy.Odd437MomentData
-lake build Sarkozy.OddOrder215
 lake build Sarkozy.OddOrder437
-lake build Sarkozy.Odd215Moment
-lake build Sarkozy.Odd215Certificate
-lake build Sarkozy.Odd437Moment
 lake build Sarkozy.Odd437WidthHistogram
+lake build Sarkozy.Odd437Moment
 lake build Sarkozy.Odd437Certificate
 lake build Sarkozy.BinaryDepth
 lake build Sarkozy.BinaryRows
+lake build Sarkozy.OddOrder215
+lake build Sarkozy.Odd215Moment
+lake build Sarkozy.Odd215Certificate
 lake build
 lake env lean Check.lean

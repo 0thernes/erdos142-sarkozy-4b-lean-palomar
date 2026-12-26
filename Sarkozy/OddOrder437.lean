@@ -20,9 +20,14 @@ noncomputable section
 
 def row (k : Fin 3645) : Entry := rows.get (Fin.cast rows_size.symm k)
 
+private theorem fin_cast_symm_cancel {a b : ℕ} (h : a = b) (i : Fin a) :
+    Fin.cast h.symm (Fin.cast h i) = i := by
+  cases i
+  rfl
+
 private theorem row_cast (i : Fin rows.length) : row (Fin.cast rows_size i) = rows.get i := by
   unfold row
-  exact congrArg rows.get (Fin.ext rfl)
+  exact congrArg rows.get (fin_cast_symm_cancel rows_size i)
 
 def point (k : Fin 3645) (c : Fin 2) : ℕ := ![(row k).1.1.1, (row k).1.1.2] c
 
