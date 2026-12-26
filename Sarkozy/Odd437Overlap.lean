@@ -90,6 +90,7 @@ private theorem nat_block_lt {B M a a' : ℕ} (ha : a < B) (ha' : a' < M) :
     a + B * a' < B * M := by
   have h1 : a' + 1 ≤ M := ha'
   have h2 : B * (a' + 1) ≤ B * M := Nat.mul_le_mul_left B h1
+  have h3 : B * (a' + 1) = B * a' + B := Nat.mul_succ B a'
   omega
 
 private theorem nat_block_inj {B a b a' b' : ℕ} (ha : a < B) (hb : b < B)
@@ -206,9 +207,7 @@ theorem odd437_overlap_recursion
           ((pairEncode ku c : ℕ) : ℤ) =
             (point ku.1 c : ℤ) +
               (recordOddPrimes 1 c : ℤ) ^ (odd437SingleDepths c) * ((ku.2.val c : ℕ) : ℤ) := by
-        dsimp [pairEncode]
-        push_cast
-        rfl
+        simp only [pairEncode, Nat.cast_add, Nat.cast_mul, Nat.cast_pow]
       refine ⟨S', left', width', ?_, ?_, ?_, ?_⟩
       · -- 1. Geometry
         intro x hx
@@ -235,7 +234,7 @@ theorem odd437_overlap_recursion
             PrimeLowRelated (recordOddPrimes 1 c) (odd437SingleDepths c)
               (point k c : ℤ) (point l c : ℤ) := by
           have hc := hrel c
-          rw [hdepth_add c, henc_val, henc_val] at hc
+          rw [henc_val, henc_val, hdepth_add c] at hc
           exact primeLowRelated_proj (recordOddPrimes 1 c) (hprime_pos c)
             (odd437SingleDepths c) (odd437RepDepths m c)
             (point k c) (point l c) (u.val c) (v.val c)
@@ -248,7 +247,7 @@ theorem odd437_overlap_recursion
               PrimeLowRelated (recordOddPrimes 1 c) (odd437RepDepths m c)
                 (u.val c) (v.val c) := by
             have hc := hrel c
-            rw [hdepth_add c, henc_val, henc_val] at hc
+            rw [henc_val, henc_val, hdepth_add c] at hc
             exact (primeLowRelated_add_mul_pow_eq (recordOddPrimes 1 c) (hprime_pos c)
               (odd437SingleDepths c) (odd437RepDepths m c)
               (point k c) (u.val c) (v.val c) (hpoint_int k c)).mp hc
@@ -289,7 +288,10 @@ theorem odd437_overlap_recursion
               linarith
             have hrel19_inner : PrimeLowRelated 19 (3 * (m + 1)) (u.val 0) (v.val 0) := by
               have hc := hrel 0
-              rw [hdepth_add 0, henc_val, henc_val, h19] at hc
+              rw [henc_val, henc_val, hdepth_add 0, h19] at hc
+              change PrimeLowRelated 19 (3 + 3 * (m + 1))
+                ((point l 0 : ℤ) + (19 : ℤ) ^ 3 * ((u.val 0 : ℕ) : ℤ))
+                ((point l 0 : ℤ) + (19 : ℤ) ^ 3 * ((v.val 0 : ℕ) : ℤ)) at hc
               exact (primeLowRelated_add_mul_pow_eq 19 (by decide) 3 (3 * (m + 1))
                 (point l 0) (u.val 0) (v.val 0) (hpoint_int l 0)).mp hc
             have henv_uv := henv u.val u.property v.val v.property hrel19_inner

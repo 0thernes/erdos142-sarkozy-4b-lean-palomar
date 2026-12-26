@@ -98,7 +98,6 @@ theorem fastStrictPredecessors_eq (G : List ℤ → ℕ) (p e : ℕ) (b : ℤ) (
   | succ e ih =>
       simp only [fastStrictPredecessors, withInt_eq, strictPredecessors, ih, candidate,
         Int.emod_emod]
-      rfl
 
 def strictTargetCheck (n p0 p1 e0 e1 : ℕ) (G0 G1 : List ℤ → ℕ) (E : MaskTree)
     (i : ℕ) (r : Entry) : Bool :=
