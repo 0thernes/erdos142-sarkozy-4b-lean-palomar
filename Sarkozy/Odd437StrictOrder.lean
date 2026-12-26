@@ -96,8 +96,10 @@ theorem fastStrictPredecessors_eq (G : List ℤ → ℕ) (p e : ℕ) (b : ℤ) (
   induction e generalizing b pre with
   | zero => rfl
   | succ e ih =>
-      simp only [fastStrictPredecessors, withInt_eq, strictPredecessors, ih, candidate,
-        Int.emod_emod]
+      have hcand (z : ℕ) : candidate p (b % (p : ℤ)) z = candidate p b z := by
+        unfold candidate
+        rw [Int.sub_emod, Int.emod_emod, ← Int.sub_emod]
+      simp only [fastStrictPredecessors, withInt_eq, strictPredecessors, ih, hcand]
 
 def strictTargetCheck (n p0 p1 e0 e1 : ℕ) (G0 G1 : List ℤ → ℕ) (E : MaskTree)
     (i : ℕ) (r : Entry) : Bool :=
@@ -216,10 +218,8 @@ theorem isQR_of_finiteSquareResidue (p : ℕ) (hp : 0 < p) (a b : ℕ) (ha : a <
 def primeLowBool (p : ℕ) : ℕ → ℕ → ℕ → Bool
   | 0, _, _ => true
   | e + 1, a, b =>
-      let a0 := a % p
-      let b0 := b % p
-      if a0 == b0 then primeLowBool p e (a / p) (b / p)
-      else isQR p ((b0 + p - a0) % p)
+      if (a % p == b % p) then primeLowBool p e (a / p) (b / p)
+      else isQR p ((b % p + p - a % p) % p)
 
 theorem primeLowBool_of_related (p : ℕ) (hp : 0 < p) (e a b : ℕ)
     (h : PrimeLowRelated (p : ℤ) e (a : ℤ) (b : ℤ)) :
@@ -235,14 +235,13 @@ theorem primeLowBool_of_related (p : ℕ) (hp : 0 < p) (e a b : ℕ)
       have hdiva : (a : ℤ) / (p : ℤ) = ((a / p : ℕ) : ℤ) := (Int.natCast_ediv a p).symm
       have hdivb : (b : ℤ) / (p : ℤ) = ((b / p : ℕ) : ℤ) := (Int.natCast_ediv b p).symm
       by_cases hab : a % p = b % p
-      · have habz : (a : ℤ) % (p : ℤ) = (b : ℤ) % (p : ℤ) := by rw [hmoda, hmodb, hab]
-        simp only [PrimeLowFinite, if_pos habz, hdiva, hdivb] at hf
-        simp only [beq_iff_eq, if_pos hab]
+      · have habz : ((a % p : ℕ) : ℤ) = ((b % p : ℕ) : ℤ) := by exact_mod_cast hab
+        simp only [PrimeLowFinite, hmoda, hmodb, habz, ↓reduceIte, hdiva, hdivb] at hf
+        simp only [beq_iff_eq, hab, ↓reduceIte]
         exact ih (a / p) (b / p) hf
-      · have habz : (a : ℤ) % (p : ℤ) ≠ (b : ℤ) % (p : ℤ) := by
-          rw [hmoda, hmodb]; exact_mod_cast hab
-        simp only [PrimeLowFinite, if_neg habz, hmoda, hmodb] at hf
-        simp only [beq_iff_eq, if_neg hab]
+      · have habz : ((a % p : ℕ) : ℤ) ≠ ((b % p : ℕ) : ℤ) := by exact_mod_cast hab
+        simp only [PrimeLowFinite, hmoda, hmodb, habz, ↓reduceIte] at hf
+        simp only [beq_iff_eq, hab, ↓reduceIte]
         exact isQR_of_finiteSquareResidue p hp (a % p) (b % p) (Nat.mod_lt a hp) hf
 
 /-- O(1) bitmask quadratic-residue test mod 19 (squares: 0,1,4,5,6,7,9,11,16,17). -/
@@ -263,18 +262,13 @@ theorem isQR23Fast_eq (r : ℕ) : isQR23Fast r = isQR 23 r := by
 
 /-- O(1) Boolean check for `PrimeLowRelated 23 2`. -/
 def primeLow23Fast (a b : ℕ) : Bool :=
-  let a0 := a % 23
-  let b0 := b % 23
-  if a0 == b0 then
-    let a1 := (a / 23) % 23
-    let b1 := (b / 23) % 23
-    if a1 == b1 then true
-    else isQR23Fast ((b1 + 23 - a1) % 23)
-  else isQR23Fast ((b0 + 23 - a0) % 23)
+  if (a % 23 == b % 23) then
+    if ((a / 23) % 23 == (b / 23) % 23) then true
+    else isQR23Fast (((b / 23) % 23 + 23 - (a / 23) % 23) % 23)
+  else isQR23Fast ((b % 23 + 23 - a % 23) % 23)
 
 theorem primeLow23Fast_eq (a b : ℕ) : primeLow23Fast a b = primeLowBool 23 2 a b := by
-  unfold primeLow23Fast primeLowBool
-  split_ifs <;> simp only [primeLowBool, isQR23Fast_eq]
+  simp only [primeLow23Fast, primeLowBool, isQR23Fast_eq]
 
 theorem primeLow23Fast_of_related (a b : ℕ)
     (h : PrimeLowRelated 23 2 (a : ℤ) (b : ℤ)) : primeLow23Fast a b = true := by
@@ -283,22 +277,15 @@ theorem primeLow23Fast_of_related (a b : ℕ)
 
 /-- O(1) Boolean check for `PrimeLowRelated 19 3`. -/
 def primeLow19Fast (a b : ℕ) : Bool :=
-  let a0 := a % 19
-  let b0 := b % 19
-  if a0 == b0 then
-    let a1 := (a / 19) % 19
-    let b1 := (b / 19) % 19
-    if a1 == b1 then
-      let a2 := (a / 19 / 19) % 19
-      let b2 := (b / 19 / 19) % 19
-      if a2 == b2 then true
-      else isQR19Fast ((b2 + 19 - a2) % 19)
-    else isQR19Fast ((b1 + 19 - a1) % 19)
-  else isQR19Fast ((b0 + 19 - a0) % 19)
+  if (a % 19 == b % 19) then
+    if ((a / 19) % 19 == (b / 19) % 19) then
+      if ((a / 19 / 19) % 19 == (b / 19 / 19) % 19) then true
+      else isQR19Fast (((b / 19 / 19) % 19 + 19 - (a / 19 / 19) % 19) % 19)
+    else isQR19Fast (((b / 19) % 19 + 19 - (a / 19) % 19) % 19)
+  else isQR19Fast ((b % 19 + 19 - a % 19) % 19)
 
 theorem primeLow19Fast_eq (a b : ℕ) : primeLow19Fast a b = primeLowBool 19 3 a b := by
-  unfold primeLow19Fast primeLowBool
-  split_ifs <;> simp only [primeLowBool, isQR19Fast_eq]
+  simp only [primeLow19Fast, primeLowBool, isQR19Fast_eq]
 
 theorem primeLow19Fast_of_related (a b : ℕ)
     (h : PrimeLowRelated 19 3 (a : ℤ) (b : ℤ)) : primeLow19Fast a b = true := by
@@ -404,10 +391,11 @@ theorem env19_of_checks
       2057 * D + 2600 * (rows.get l).1.2.1 := by
   let rk := rows.get k
   let rl := rows.get l
+  change 2200 * (rk.1.2.1 + rk.1.2.2) ≤ 2057 * D + 2600 * rl.1.2.1
   have hk := List.all_eq_true.mp hrows rk (List.get_mem _ _)
   have hl := List.all_eq_true.mp hrows rl (List.get_mem _ _)
   simp only [envRowCheck, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at hk hl
-  have hke_le_D := hend k
+  have hke_le_D : rk.1.2.1 + rk.1.2.2 ≤ D := hend k
   by_cases h1 : 200 * (rk.1.2.1 + rk.1.2.2) ≤ 187 * D
   · omega
   · by_cases h2 : 11 * D ≤ 200 * rl.1.2.1
