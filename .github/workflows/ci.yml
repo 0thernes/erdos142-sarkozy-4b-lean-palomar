@@ -1,7 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
 name: Verify formalization
 
 on:
-  # Start the hosted verification explicitly during submission preparation.
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -12,6 +14,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  independent-oracle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run independent exact-integer witness oracle and negative controls
+        run: python3 scripts/verify_witnesses_independent.py
+      - name: Verify CHECKSUMS.sha256
+        run: sha256sum --strict -c CHECKSUMS.sha256
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 350
@@ -23,9 +37,14 @@ jobs:
         with:
           build: false
       - name: Build certificates sequentially and inspect foundational dependencies
-        run: ./scripts/build-sequential.sh
+        run: |
+          chmod +x scripts/build-sequential.sh
+          ./scripts/build-sequential.sh
+      - name: Replay Solution closure with fresh leanchecker
+        run: lake env leanchecker --fresh Solution
 
   comparator:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
@@ -39,7 +58,8 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq bubblewrap
-          # Ubuntu runners restrict unprivileged user namespaces through AppArmor.
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Run the bundled comparator with Lean's kernel, NanoDa, and con-ron
-        run: ./scripts/verify-comparator.sh
+        run: |
+          chmod +x scripts/verify-comparator.sh
+          ./scripts/verify-comparator.sh

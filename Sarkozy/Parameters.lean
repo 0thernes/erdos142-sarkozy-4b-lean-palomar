@@ -11,30 +11,34 @@ namespace Sarkozy
 
 open scoped BigOperators
 
-/-- The target exponent, exactly `0.7580758318008816`. -/
-noncomputable def targetExponent : ℝ := 473797394875551 / 625000000000000
+/-- The target exponent, exactly `0.758077360844`. -/
+noncomputable def targetExponent : ℝ := 189519340211 / 250000000000
+
+/-- Symbolic repetition depth `K = 10^15` for the `(19,23)` linear-hull overlap recursion. -/
+def odd437Depth : ℕ := 1000000000000000
 
 /-- Six prime chains, two odd composite alphabets, and the binary alphabet.
-The `(19,23)` alphabet has three restricted digits at `19` and two at `23`,
-so its square base is `(19^3 * 23^2)^2 = 3628411^2`. -/
+The `(19,23)` alphabet iterates a 3,645-row `(3,2)` outer schedule `K = 10^15` times
+via a symbolic linear-hull overlap recursion, giving restricted depths
+`(3*K, 2*K)` and square base `(19^3 * 23^2)^(2*K) = 3628411^(2*K)`. -/
 def componentRoots : Fin 9 → ℕ := ![3, 7, 11, 31, 59, 103, 215, 3628411, 2]
 
-def componentDepths : Fin 9 → ℕ := ![1, 1, 1, 1, 1, 1, 3, 1, 100000000000000000000]
+def componentDepths : Fin 9 → ℕ := ![1, 1, 1, 1, 1, 1, 3, 1000000000000000, 10000000000000000]
 
-/-- The square bases, represented symbolically even for the binary component. -/
+/-- The square bases, represented symbolically for the deep `(19,23)` and binary components. -/
 def componentBases (i : Fin 9) : ℕ := componentRoots i ^ (2 * componentDepths i)
 
 /-- Exact rational contributions with 25 decimals. -/
 noncomputable def componentPowers : Fin 9 → ℝ :=
-  ![1819189685063644313459576 / 10000000000000000000000000,
-    857695922261077385453455 / 10000000000000000000000000,
-    1072043074619092931875010 / 10000000000000000000000000,
-    891366647927413831505830 / 10000000000000000000000000,
-    421426390460550181119771 / 10000000000000000000000000,
-    23654891206769647316637 / 10000000000000000000000000,
-    264983230432418544045862 / 10000000000000000000000000,
-    681150585658841330427119 / 10000000000000000000000000,
-    1549247890379023302829202 / 10000000000000000000000000]
+  ![1819141215543541318681645 / 10000000000000000000000000,
+    857641756099754099683905 / 10000000000000000000000000,
+    1071990178417982404549458 / 10000000000000000000000000,
+    891312681257809752393606 / 10000000000000000000000000,
+    421369639497230085870900 / 10000000000000000000000000,
+    23595783533914275211263 / 10000000000000000000000000,
+    264912018859118730058752 / 10000000000000000000000000,
+    681594816835784747804036 / 10000000000000000000000000,
+    1549215518965571548218437 / 10000000000000000000000000]
 
 theorem componentRoots_gt_one : ∀ i, 1 < componentRoots i := by decide
 
@@ -64,10 +68,10 @@ theorem componentPowers_nonneg : ∀ i, 0 ≤ componentPowers i := by
   intro i
   fin_cases i <;> norm_num [componentPowers]
 
-/-- The exact contribution surplus is `15468032462 / 10^25`. -/
+/-- The exact contribution surplus is `570706962472002 / 10^25`. -/
 theorem componentPowers_surplus :
     (∑ i, componentPowers i) - targetExponent =
-      15468032462 / 10000000000000000000000000 := by
+      570706962472002 / 10000000000000000000000000 := by
   norm_num [componentPowers, targetExponent, Fin.sum_univ_succ]
 
 theorem componentPowers_budget : targetExponent < ∑ i, componentPowers i := by

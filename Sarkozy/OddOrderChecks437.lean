@@ -7,10 +7,7 @@ public import Sarkozy.OddOrderChunkLemma
 set_option backward.privateInPublic true
 
 /-!
-# Every row of the actual (19,23) order certificate is checked
-
-The generic block-concatenation theorem combines the independently checked
-source and target chunks without reevaluating their certificate computations.
+# Every row of the (19,23) strict-diff19 order certificate is checked
 -/
 
 set_option maxRecDepth 1000000
@@ -58,8 +55,8 @@ theorem sources_checked : allIndexed (sourceCheck 19 23 3 2 G19 G23 endpointTabl
   · exact source_chunk_28
 
 theorem targets_checked_fast :
-    allIndexed (fastTargetCheck 3645 19 23 3 2 G19 G23 endpointTable) 0 rows = true := by
-  apply allIndexed_of_blocks (P := fastTargetCheck 3645 19 23 3 2 G19 G23 endpointTable)
+    allIndexed (fastStrictTargetCheck 3645 19 23 3 2 G19 G23 endpointTable) 0 rows = true := by
+  apply allIndexed_of_blocks (P := fastStrictTargetCheck 3645 19 23 3 2 G19 G23 endpointTable)
     (rows := rows) (b := 128) (c := 29) (by decide) (by rw [rows_size]; decide)
   intro i
   fin_cases i
@@ -94,8 +91,8 @@ theorem targets_checked_fast :
   · exact target_chunk_28
 
 theorem targets_checked :
-    allIndexed (targetCheck rows.length 19 23 3 2 G19 G23 endpointTable) 0 rows = true := by
-  simpa only [fastTargetCheck_eq, rows_size] using targets_checked_fast
+    allIndexed (strictTargetCheck rows.length 19 23 3 2 G19 G23 endpointTable) 0 rows = true := by
+  simpa only [fastStrictTargetCheck_eq, rows_size] using targets_checked_fast
 
 end
 

@@ -1,0 +1,24 @@
+{
+  "title": "Square-difference-free sets: exponent 0.758077360844 via symbolic K-level linear-hull overlap recursion (Lean 4 + Mathlib)",
+  "upload_type": "software",
+  "description": "Unconditional Lean 4 (v4.35.0-rc2 + Mathlib, module system) formalization proving that for every epsilon > 0 and all sufficiently large N, there exists a square-difference-free subset A of {1, ..., N} with |A| >= N^(189519340211/250000000000 - epsilon) = N^(0.758077360844 - epsilon) (Tao-Davis-Ivanisvili optimization constant 4b). Adapts Eric Naslund's Apache-2.0 interval-moment formalization (PALOMAR-2026-09-19-000006) by introducing a symbolic K-level linear-hull overlap recursion at K = 10^15 on the 3,645-row (19,23) outer schedule (zero sorry, zero native_decide, standard axioms only). Prepared with AI assistance under human direction; not peer reviewed.",
+  "creators": [
+    {
+      "name": "Donahue, Alexander Stephen",
+      "affiliation": "Independent Researcher, Spokane, WA, USA",
+      "orcid": "0009-0006-8168-9648"
+    }
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "Furstenberg-Sarkozy theorem",
+    "square-difference-free sets",
+    "Tao 4b",
+    "Erdos Problem 142",
+    "additive combinatorics",
+    "Lean 4",
+    "Mathlib",
+    "Palomar Registry"
+  ],
+  "access_right": "open"
+}

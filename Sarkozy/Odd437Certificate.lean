@@ -6,18 +6,13 @@ public import Sarkozy.Odd437MomentData
 public import Sarkozy.Odd437Threshold
 public import Sarkozy.OddMoments
 public import Sarkozy.OddKernelSort
-public import Sarkozy.ActualOddTarget
+public import Sarkozy.Odd437Overlap
 
 @[expose] public section
 set_option backward.privateInPublic true
 
 /-!
-# The complete (19,23) interval certificate
-
-The geometry rows are sorted by right endpoint, whereas the numerical
-certificate is organized by width and multiplicity. A kernel-checked equality
-of sorted width lists connects them. Every input to the finite odd lift,
-including its target moment, is discharged for this witness.
+# The complete (19,23) symbolic K-level overlap interval certificate
 -/
 
 set_option maxRecDepth 1000000
@@ -40,28 +35,31 @@ theorem moment_eq_histogram (f : ℝ) :
   simp only [List.map_map, Function.comp_def] at hm
   exact hm.trans (OddMoments.histogram_moment_eq_weighted Odd437.momentHistogram denominator f)
 
-/-- The full target moment at the original rational component power. -/
+/-- The full symbolic depth-`10^15` target moment at `componentPowers 7`. -/
 theorem target_moment :
-    (3628411^2 : ℝ)^targetExponent ≤ (3628411 : ℕ) *
-      ∑ k : Fin 3645, ((width k : ℝ)/denominator)^(componentPowers 7) := by
+    (componentBases 7 : ℝ)^targetExponent ≤ (recordOddFree 1 : ℕ) *
+      ((1 / 5 : ℝ) *
+        (∑ k : Fin 3645, ((width k : ℝ)/denominator)^(componentPowers 7)) ^ (odd437Depth - 1)) := by
+  rw [componentBases_seven, recordOddFree_one]
   apply Odd437.moment_threshold.trans
   apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply pow_le_pow_left₀ (by positivity)
   rw [moment_eq_histogram]
   exact Odd437.moment_histogram_lower_bound
 
-/-- The entire (19,23) component, including its expanded CRT alphabet and moment,
-exists without any unproved finite-certificate hypotheses. -/
+/-- The entire (19,23) component at symbolic depth `K = 10^15`, including its
+expanded CRT alphabet modulo `3628411^(2*10^15)` and moment, exists without
+any unproved finite-certificate hypotheses. -/
 theorem interval_certificate :
     ∃ (C : Finset ℤ) (a w : ℤ → ℝ),
       (∀ x ∈ C, 0 ≤ x ∧ x < componentBases 7) ∧
-      (∀ x ∈ C, 0 ≤ a x ∧ 0 < w x ∧ w x < 1 ∧ a x+w x ≤ 1) ∧
+      (∀ x ∈ C, 0 ≤ a x ∧ 0 < w x ∧ w x < 1 ∧ a x + w x ≤ 1) ∧
       IntervalOrderedModulo C (componentBases 7) a w ∧
       (componentBases 7 : ℝ)^targetExponent ≤
         ∑ x ∈ C, (w x)^(componentPowers 7) := by
-  apply record_odd_interval_of_integer_checks 1 3645 denominator point start width
-    denominator_pos point_bounds point_injective width_bounds endpoint_bound low_order
-  change ((3628411^2 : ℕ) : ℝ)^targetExponent ≤ (3628411 : ℕ) *
-    ∑ k : Fin 3645, ((width k : ℝ)/denominator)^(componentPowers 7)
-  simpa only [Nat.cast_pow, Nat.cast_ofNat] using target_moment
+  exact record_odd437_interval_of_overlap_checks 3645 denominator point start width
+    denominator_pos point_bounds point_injective width_bounds endpoint_bound
+    diff19_order same19_order env19_bound target_moment
 
 end Sarkozy.OddOrder437

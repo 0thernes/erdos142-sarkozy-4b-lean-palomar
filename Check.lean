@@ -74,10 +74,18 @@ set_option backward.privateInPublic true
 #print axioms Sarkozy.OddOrder.fastTargetCheck_eq
 #print axioms Sarkozy.OddOrder.allIndexed_of_blocks
 
--- Both odd certificates and the unconditional full exponent.
+-- Both odd certificates (including K-level linear-hull overlap recursion) and unconditional exponent.
+#print axioms Sarkozy.odd437_overlap_recursion
+#print axioms Sarkozy.record_odd437_interval_of_overlap_checks
+#print axioms Sarkozy.OddOrder.strictPredecessors_sound
+#print axioms Sarkozy.OddOrder.interval_diff0_order_of_checked_rows
+#print axioms Sarkozy.OddOrder.same19_of_fiber_checks
+#print axioms Sarkozy.OddOrder.env19_of_checks
 #print axioms Sarkozy.OddOrder437.sources_checked
 #print axioms Sarkozy.OddOrder437.targets_checked
-#print axioms Sarkozy.OddOrder437.low_order
+#print axioms Sarkozy.OddOrder437.diff19_order
+#print axioms Sarkozy.OddOrder437.same19_order
+#print axioms Sarkozy.OddOrder437.env19_bound
 #print axioms Sarkozy.OddOrder437.point_injective
 #print axioms Sarkozy.Odd437.moment_histogram_lower_bound
 #print axioms Sarkozy.Odd437.target_moment

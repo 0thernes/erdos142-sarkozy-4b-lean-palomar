@@ -1,16 +1,13 @@
 module
 
 public import Sarkozy.OddOrderData437
-public import Sarkozy.OddOrderFast
+public import Sarkozy.Odd437StrictOrder
 
 @[expose] public section
 set_option backward.privateInPublic true
 
 /-!
 # Basic data checks shared by the (19,23) order-verification chunks
-
-The source and target mask checks are split into sequentially imported chunks
-to bound peak kernel evaluation state and preserve completed work in the cache.
 -/
 
 set_option maxRecDepth 1000000
@@ -31,9 +28,6 @@ def denominator : ℕ := 10000000000000000
 theorem rows_size : rows.length = 3645 := by decide +kernel
 
 theorem rows_valid : rows.all (fun r => OddData.valid 6859 529 denominator r.1) = true := by
-  decide +kernel
-
-theorem endpoints_sorted : (rows.map entryEnd).IsChain (· ≤ ·) := by
   decide +kernel
 
 end

@@ -41,24 +41,32 @@ theorem target_exponent_of_one_odd_interval_certificate
     · exact hmom0
     · exact hmoment
 
-/-- The full result from only the ordering and moment of the actual 437 data.
-Its point bounds, distinctness, and interval geometry are already proved. -/
+/-- The full result from only the overlap/separation/envelope and moment checks
+on the actual 437 outer schedule. Its point bounds, distinctness, and interval
+geometry are already proved. -/
 theorem record_exponent_of_437_checks
-    (horder : ∀ k l, k ≠ l →
-      (∀ i, PrimeLowRelated (recordOddPrimes 1 i) (recordOddDepths 1 i)
+    (hdiff19 : ∀ k l, Odd437.point k 0 ≠ Odd437.point l 0 →
+      (∀ i, PrimeLowRelated (recordOddPrimes 1 i) (odd437SingleDepths i)
         (Odd437.point k i : ℤ) (Odd437.point l i : ℤ)) →
       Odd437.start k + Odd437.width k ≤ Odd437.start l)
-    (hmoment : (3628411^2 : ℝ)^targetExponent ≤ (3628411 : ℕ) *
-      ∑ k : Fin 3645, ((Odd437.width k : ℝ)/Odd437.denominator)^(componentPowers 7)) :
+    (hsame19 : ∀ k l, k ≠ l → Odd437.point k 0 = Odd437.point l 0 →
+      PrimeLowRelated 23 2 (Odd437.point k 1 : ℤ) (Odd437.point l 1 : ℤ) →
+      200 * Odd437.start k + 187 * Odd437.width k ≤ 200 * Odd437.start l ∧
+      200 * (Odd437.start k + Odd437.width k) ≤ 200 * Odd437.start l + 11 * Odd437.width l)
+    (henv19 : ∀ k l,
+      PrimeLowRelated 19 3 (Odd437.point k 0 : ℤ) (Odd437.point l 0 : ℤ) →
+      2200 * (Odd437.start k + Odd437.width k) ≤
+        2057 * Odd437.denominator + 2600 * Odd437.start l)
+    (hmoment : (componentBases 7 : ℝ)^targetExponent ≤ (recordOddFree 1 : ℕ) *
+      ((1 / 5 : ℝ) *
+        (∑ k : Fin 3645, ((Odd437.width k : ℝ)/Odd437.denominator)^(componentPowers 7)) ^
+          (odd437Depth - 1))) :
     LowerBoundExponent targetExponent := by
   obtain ⟨C,a,w,hC,hgeom,hord,hmom⟩ :=
-    record_odd_interval_of_integer_checks 1 3645 Odd437.denominator
+    record_odd437_interval_of_overlap_checks 3645 Odd437.denominator
       Odd437.point Odd437.start Odd437.width Odd437.denominator_pos
       Odd437.point_bounds Odd437.point_injective Odd437.width_bounds
-      Odd437.endpoint_bound horder (by
-        change ((3628411^2 : ℕ) : ℝ)^targetExponent ≤ (3628411 : ℕ) *
-          ∑ k : Fin 3645, ((Odd437.width k : ℝ)/Odd437.denominator)^(componentPowers 7)
-        simpa only [Nat.cast_pow, Nat.cast_ofNat] using hmoment)
+      Odd437.endpoint_bound hdiff19 hsame19 henv19 hmoment
   exact target_exponent_of_one_odd_interval_certificate C a w hC hgeom hord hmom
 
 end Sarkozy

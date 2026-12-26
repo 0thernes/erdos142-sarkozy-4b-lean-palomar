@@ -25,11 +25,16 @@ open scoped BigOperators
 
 def recordOddPrimes : Fin 2 → Fin 2 → ℕ := ![![5, 43], ![19, 23]]
 
-/-- Number of restricted low digits at each prime of each odd component. -/
-def recordOddDepths : Fin 2 → Fin 2 → ℕ := ![![3, 3], ![3, 2]]
+/-- Single-layer restricted depths for the `(19,23)` outer schedule: `3` at `19`, `2` at `23`. -/
+def odd437SingleDepths : Fin 2 → ℕ := ![3, 2]
 
-/-- The number of free words, `∏ p^e`: `215^3` and `19^3 * 23^2`. -/
-def recordOddFree : Fin 2 → ℕ := ![215 ^ 3, 3628411]
+/-- Number of restricted low digits at each prime of each odd component.
+For `(19,23)` the depths are symbolic multiples of `odd437Depth = 10^15`. -/
+def recordOddDepths : Fin 2 → Fin 2 → ℕ :=
+  ![![3, 3], ![3 * odd437Depth, 2 * odd437Depth]]
+
+/-- The number of free words, `∏ p^e`: `215^3` and `3628411^odd437Depth` (kept symbolic). -/
+def recordOddFree : Fin 2 → ℕ := ![215 ^ 3, 3628411 ^ odd437Depth]
 
 abbrev RecordOddWord (j : Fin 2) := OddWord (recordOddPrimes j) (recordOddDepths j)
 
@@ -47,17 +52,84 @@ theorem recordOddPrimes_coprime (j : Fin 2) :
   unfold Pairwise
   fin_cases j <;> decide
 
+private theorem odd437_mod_sym (K : ℕ) :
+    19 ^ (2 * (3 * K)) * 23 ^ (2 * (2 * K)) = 3628411 ^ (2 * K) := by
+  have h1 : 19 ^ (2 * (3 * K)) = (19 ^ 3) ^ (2 * K) := by
+    rw [← pow_mul]; congr 1; ring
+  have h2 : 23 ^ (2 * (2 * K)) = (23 ^ 2) ^ (2 * K) := by
+    rw [← pow_mul]
+  have h3 : 19 ^ 3 * 23 ^ 2 = 3628411 := by norm_num
+  rw [h1, h2, ← mul_pow, h3]
+
+private theorem odd437_free_sym (K : ℕ) :
+    19 ^ (3 * K) * 23 ^ (2 * K) = 3628411 ^ K := by
+  have h3 : 19 ^ 3 * 23 ^ 2 = 3628411 := by norm_num
+  rw [pow_mul, pow_mul, ← mul_pow, h3]
+
+private theorem prod_two_pow_eq {a b c d e f : ℕ}
+    (ha : a = 19) (hb : b = 23) (hc : c = 3 * e) (hd : d = 2 * e) (hf : f = 3628411 ^ (2 * e)) :
+    a ^ (2 * c) * b ^ (2 * d) = f := by
+  subst ha hb hc hd hf
+  exact odd437_mod_sym e
+
+private theorem prod_two_free_eq {a b c d e f : ℕ}
+    (ha : a = 19) (hb : b = 23) (hc : c = 3 * e) (hd : d = 2 * e) (hf : f = 3628411 ^ e) :
+    a ^ c * b ^ d = f := by
+  subst ha hb hc hd hf
+  exact odd437_free_sym e
+
+theorem componentBases_seven : componentBases 7 = 3628411 ^ (2 * odd437Depth) := by
+  rw [componentBases]
+  exact congrArg₂ HPow.hPow (by decide : componentRoots 7 = 3628411)
+    (congrArg (2 * ·) (by decide : componentDepths 7 = odd437Depth))
+
+theorem recordOddFree_one : recordOddFree 1 = 3628411 ^ odd437Depth := by
+  unfold recordOddFree
+  rw [Matrix.cons_val_one, Matrix.cons_val_zero]
+
+theorem recordOddFree_zero : recordOddFree 0 = 215 ^ 3 := by
+  unfold recordOddFree
+  rw [Matrix.cons_val_zero]
+
 theorem recordOdd_modulus (j : Fin 2) :
     (∏ i, recordOddPrimes j i ^ (2 * recordOddDepths j i)) =
       componentBases (recordOddIndex j) := by
-  fin_cases j <;>
-    norm_num [recordOddPrimes, recordOddDepths, recordOddIndex, componentBases,
-      componentRoots, componentDepths, Fin.prod_univ_succ, Fin.natAdd, Fin.castAdd]
+  rcases j with ⟨_ | _ | n, hn⟩
+  · have h0 : (⟨0, hn⟩ : Fin 2) = 0 := rfl
+    rw [h0, Fin.prod_univ_two]
+    have hp0 : recordOddPrimes 0 0 = 5 := by decide
+    have hp1 : recordOddPrimes 0 1 = 43 := by decide
+    have hd0 : recordOddDepths 0 0 = 3 := by decide
+    have hd1 : recordOddDepths 0 1 = 3 := by decide
+    have hidx : recordOddIndex 0 = 6 := by decide
+    have hr6 : componentRoots 6 = 215 := by decide
+    have hcd6 : componentDepths 6 = 3 := by decide
+    rw [hp0, hp1, hd0, hd1, hidx, componentBases, hr6, hcd6]
+    norm_num
+  · have h1 : (⟨0 + 1, hn⟩ : Fin 2) = 1 := rfl
+    rw [h1, Fin.prod_univ_two]
+    refine prod_two_pow_eq (e := odd437Depth) (by decide) (by decide) (by decide) (by decide) ?_
+    have hidx : recordOddIndex 1 = 7 := by decide
+    rw [hidx]
+    exact componentBases_seven
+  · omega
 
 theorem recordOdd_free_factor (j : Fin 2) :
     (∏ i, recordOddPrimes j i ^ recordOddDepths j i) = recordOddFree j := by
-  fin_cases j <;>
-    norm_num [recordOddPrimes, recordOddDepths, recordOddFree, Fin.prod_univ_succ]
+  rcases j with ⟨_ | _ | n, hn⟩
+  · have h0 : (⟨0, hn⟩ : Fin 2) = 0 := rfl
+    rw [h0, Fin.prod_univ_two]
+    have hp0 : recordOddPrimes 0 0 = 5 := by decide
+    have hp1 : recordOddPrimes 0 1 = 43 := by decide
+    have hd0 : recordOddDepths 0 0 = 3 := by decide
+    have hd1 : recordOddDepths 0 1 = 3 := by decide
+    rw [hp0, hp1, hd0, hd1, recordOddFree_zero]
+    norm_num
+  · have h1 : (⟨0 + 1, hn⟩ : Fin 2) = 1 := rfl
+    rw [h1, Fin.prod_univ_two]
+    refine prod_two_free_eq (e := odd437Depth) (by decide) (by decide) (by decide) (by decide) ?_
+    exact recordOddFree_one
+  · omega
 
 /-- Construct either record odd component from its correlated low support. -/
 theorem record_odd_interval_alphabet (j : Fin 2) (S : Finset (RecordOddWord j))

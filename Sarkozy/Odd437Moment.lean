@@ -5,16 +5,13 @@ public import Sarkozy.OddMoments
 public import Sarkozy.Odd437MomentData
 public import Sarkozy.Odd437Threshold
 public import Sarkozy.OddKernelSort
+public import Sarkozy.OddTarget
 
 @[expose] public section
 set_option backward.privateInPublic true
 
 /-!
-# The target moment of the original fixed (19,23) witness
-
-The numerical histogram is connected directly to the widths in `OddData437`.
-This proof uses no edge-order certificate or alternative ordering of the rows.
-Sorting is used only to certify equality of the two multisets of widths.
+# The target moment of the fixed (19,23) outer schedule at symbolic depth `10^15`
 -/
 
 namespace Sarkozy.Odd437
@@ -24,13 +21,14 @@ open scoped BigOperators
 set_option maxRecDepth 1000000
 set_option maxHeartbeats 0
 
-/-- The original geometric rows have exactly the certified width multiplicities. -/
+/-- The packed outer-schedule rows have exactly the certified width multiplicities. -/
 theorem widths_perm_moment_histogram :
     (rows.map (fun r => r.2.2)).Perm (OddMoments.histogramExpansion momentHistogram) := by
   apply OddKernelSort.perm_of_sort_eq_list 16
+  apply eq_of_beq
   decide +kernel
 
-/-- Histogram transport preserves the original indexed moment at every real power. -/
+/-- Histogram transport preserves the indexed moment at every real power. -/
 theorem moment_eq_histogram (f : ℝ) :
     (∑ k : Fin 3645, ((width k : ℝ) / denominator)^f) =
       (momentHistogram.map (fun wc =>
@@ -44,12 +42,16 @@ theorem moment_eq_histogram (f : ℝ) :
       (widths_perm_moment_histogram.map (fun w : ℕ => ((w : ℝ) / denominator)^f)).sum_eq
     _ = _ := OddMoments.histogram_moment_eq_weighted momentHistogram denominator f
 
-/-- The original fixed (19,23) witness meets the full target moment without assumptions. -/
+/-- The packed outer schedule meets the full symbolic depth-`10^15` target moment. -/
 theorem target_moment :
-    (3628411^2 : ℝ)^targetExponent ≤ (3628411 : ℕ) *
-      ∑ k : Fin 3645, ((width k : ℝ) / denominator)^(componentPowers 7) := by
+    (componentBases 7 : ℝ)^targetExponent ≤ (recordOddFree 1 : ℕ) *
+      ((1 / 5 : ℝ) *
+        (∑ k : Fin 3645, ((width k : ℝ) / denominator)^(componentPowers 7)) ^ (odd437Depth - 1)) := by
+  rw [componentBases_seven, recordOddFree_one]
   apply moment_threshold.trans
   apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply pow_le_pow_left₀ (by positivity)
   rw [moment_eq_histogram]
   exact moment_histogram_lower_bound
 

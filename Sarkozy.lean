@@ -13,6 +13,8 @@ public import Sarkozy.OddMoments
 public import Sarkozy.PowerPolynomial
 public import Sarkozy.OneOddTarget
 public import Sarkozy.Odd215Moment
+public import Sarkozy.Odd437Overlap
+public import Sarkozy.Odd437StrictOrder
 public import Sarkozy.FullTarget
 public import Sarkozy.Odd437Moment
 

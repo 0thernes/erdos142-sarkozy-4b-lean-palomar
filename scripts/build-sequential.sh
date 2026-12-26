@@ -5,6 +5,11 @@ set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 
 # Finish the large certificate targets one at a time before the full build.
+lake build Sarkozy.OddTarget
+lake build Sarkozy.Odd437Overlap
+lake build Sarkozy.Odd437StrictOrder
+lake build Sarkozy.Odd437Threshold
+lake build Sarkozy.OddOrderOverlap437
 lake build Sarkozy.Odd437MomentData
 lake build Sarkozy.OddOrder215
 lake build Sarkozy.OddOrder437
@@ -12,5 +17,8 @@ lake build Sarkozy.Odd215Moment
 lake build Sarkozy.Odd215Certificate
 lake build Sarkozy.Odd437Moment
 lake build Sarkozy.Odd437WidthHistogram
+lake build Sarkozy.Odd437Certificate
+lake build Sarkozy.BinaryDepth
+lake build Sarkozy.BinaryRows
 lake build
 lake env lean Check.lean

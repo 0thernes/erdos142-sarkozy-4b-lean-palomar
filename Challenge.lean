@@ -13,8 +13,9 @@ Ordered intervals on finite alphabets in coprime square bases, with a strict
 moment surplus, yield square-difference-free integer sets at every large scale.
 The Solution proves the word selection, counting, rank rounding and CRT steps.
 
-The numerical application is the full exponent 0.7580758318008816 with no remaining
-certificate hypotheses. All six prime chains, both complete odd witnesses,
+The numerical application is the full exponent 0.758077360844 with no remaining
+certificate hypotheses. All six prime chains, both complete odd witnesses
+(with a symbolic K-level linear-hull overlap recursion at (19,23) of depth 10^15),
 and the full binary construction are proved inside the Solution, including
 their numerical bounds. PROOF.md and formalization.yaml explain the scope.
 
@@ -58,7 +59,7 @@ theorem improved_bound :
       ∃ A : Finset ℤ,
         (∀ x ∈ A, 1 ≤ x ∧ x ≤ N) ∧
         (∀ x ∈ A, ∀ y ∈ A, ∀ z : ℤ, z ≠ 0 → y - x ≠ z ^ 2) ∧
-        (N : ℝ) ^ ((473797394875551 : ℝ) / 625000000000000 - ε) ≤ A.card := by
+        (N : ℝ) ^ ((189519340211 : ℝ) / 250000000000 - ε) ≤ A.card := by
   sorry
 
 end SarkozySubmission

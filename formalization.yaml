@@ -1,31 +1,43 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# SPDX-License-Identifier: Apache-2.0
 version: v0.4
 project:
-  name: An interval-moment criterion for square-difference-free integer sets
+  name: 'Unconditional square-difference-free sets of exponent 0.758077360844 via symbolic K-level linear-hull overlap recursion'
   description: >-
-    We prove a general interval-moment criterion for square-difference-free integer sets and apply it
-    to obtain an improved unconditional lower bound in Sarkozy's theorem, with exponent 0.7580758318008816.
-    If D(N) is the largest size of a subset of {1, ..., N} containing no two distinct elements whose
-    difference is a square, then for every epsilon > 0 and all sufficiently large N we prove
-    D(N) >= N^(0.7580758318008816 - epsilon). The exact exponent is 473797394875551/625000000000000.
-    The reusable criterion starts from finite digit sets in pairwise coprime square bases, with
-    ordered intervals and width-moment inequalities. A strict surplus in the component exponents
-    yields the asymptotic bound through finite stopping words, rank rounding, the Chinese remainder
-    theorem, and interpolation between geometric scales.
-    Both the general criterion and its numerical application are formalized in Lean. All nine
-    concrete components are proved: six prime chains, a 25-state binary recursion, and two complete
-    composite witnesses, at the primes 5 and 43 (three restricted digits at each) and at 19 and 23
-    (three at 19, two at 23). Every required ordering, numerical moment, lifting, and asymptotic
-    argument is checked, with no remaining finite-certificate hypotheses. This version replaces
-    the exponent 0.75806746 of version 1 with new finite witnesses and more precise certificates.
-    The repository includes self-contained PDF and LaTeX write-ups of the full result and a simpler
-    companion construction attaining exponent 0.758001 that explains several core ideas, together
-    with exact computational certificate programs. The simpler construction is not separately
-    formalized or a selected submission statement.
+    Unconditional Lean 4 (v4.35.0-rc2 + Mathlib, module system) formalization proving
+    a general interval-moment criterion and specializing it to obtain an improved lower
+    bound in the Furstenberg-Sarkozy theorem (constant 4b of the Tao-Davis-Ivanisvili
+    optimization-constants catalogue) with exact rational exponent
+    189519340211/250000000000 = 0.758077360844. For every epsilon > 0 and all
+    sufficiently large N, there exists a square-difference-free subset A of {1, ..., N}
+    with |A| >= N^(0.758077360844 - epsilon).
+    This work adapts Eric Naslund's Apache-2.0 Lean formalization of exponent
+    0.7580758318008816 (PALOMAR-2026-09-19-000006) by replacing the single-layer strictly
+    disjoint (19,23) outer schedule with a symbolic K-level linear-hull overlap recursion
+    (K = 10^15, singleton seed [2/5, 3/5], controlled same-low19 overlap bounds
+    (187/200, 11/200), global base-19 linear-hull envelope A_x + W_x <= 187/200 + (13/11) A_y)
+    on the same Apache-2.0 3,645-row (19,23) low support. All nine components (six prime
+    chains, the 25-state binary recursion at depth 10^16, the 4,913-row (5,43) witness,
+    and the symbolic depth-10^15 (19,23) overlap construction) are kernel-checked without
+    remaining certificate hypotheses, sorry, native_decide, or custom axioms.
   authors:
-  - Eric Naslund
+  - Alexander Stephen Donahue
   responsible_maintainers:
-  - Eric Naslund
+  - Alexander Stephen Donahue
   license: Apache-2.0
+  orcid: 0009-0006-8168-9648
+  github: 0thernes
+repository:
+  role: substantive-development
+fidelity:
+  divergences: >-
+    Adapts Eric Naslund's Apache-2.0 interval-moment Lean framework (PALOMAR-2026-09-19-000006)
+    with a new symbolic K-level linear-hull overlap recursion for the (19,23) component
+    (Sarkozy/Odd437Overlap.lean, Sarkozy/Odd437StrictOrder.lean, Sarkozy/OddOrderOverlap437.lean)
+    at symbolic depth K = 10^15, and regenerates all component exponents, thresholds,
+    binary growth rows (depth 10^16), and moment certificates for exact target exponent
+    189519340211/250000000000 = 0.758077360844. Both exported submission statements are
+    unconditional with no remaining certificate hypotheses.
 classification:
   arxiv:
   - math.NT
@@ -34,136 +46,112 @@ classification:
   - 11B75
   - 05D05
 sources:
-- title: 'Square-difference-free sets of exponent 0.7580758: Ordered intervals, composite digit codes, and a binary recursion'
+- title: 'An interval-moment criterion for square-difference-free integer sets (exponent 0.7580758318008816)'
   authors:
   - Eric Naslund
-  type: paper
-  location: papers/square-difference-free-sets-of-exponent-0.7580758318.tex and papers/square-difference-free-sets-of-exponent-0.7580758318.pdf at the submitted repository commit;
-    Theorem 1.1 and the interval-moment criterion (Theorem 3.4).
-  relationship: other
-  note: Accompanying self-contained exposition of this development, not an independent prior source or
-    priority claim. The Lean proof uses the stopping-word argument described in the manuscript and PROOF.md.
-    The manuscript was written by GPT-6-Astra and revised by Claude Opus 5.5, prompted and supervised
-    by Eric Naslund; its opening author note was supplied by Eric Naslund. Contact naslund.math@gmail.com.
-    Apache-2.0.
-- title: A simpler construction of square-difference-free sets beyond exponent 0.758
-  authors:
-  - Eric Naslund
-  type: paper
-  location: papers/a-simpler-construction-of-square-difference-free-sets-beyond-exponent-0.758.tex and papers/a-simpler-construction-of-square-difference-free-sets-beyond-exponent-0.758.pdf at the submitted repository commit.
-  relationship: other
-  note: Accompanying exposition of a simpler construction with exponent 0.758001; this construction is
-    not a separate Lean formalization or a selected Comparator result. Written by GPT-6-Astra under
-    Eric Naslund's prompting and supervision, with his verbatim opening author note. Apache-2.0.
-- title: Ranked residues, intervals, and the integer construction
-  type: other
-  location: Unpublished September and October 2026 research notes in the working repository
-    https://github.com/enaslund/sarkozy-lower-bound (private), in particular PROOF-STRUCTURE.md. These source files
-    and the external computation bundles are not included
-    in this standalone package. PROOF.md supplies a self-contained mathematical account of the formalized
-    implication; README.md gives context and scope.
+  id: https://github.com/enaslund/sarkozy-lower-bound-0.758
+  type: software
   relationship: adapts
-  note: The general implication is formalized with finite stopping words. Original missing certificates
-    were not retained; the current witnesses are encoded in Lean and checked by the kernel. All nine components,
-    including the complete (5,43) and (19,23) witnesses, are proved without finite-check assumptions. No source-author
-    endorsement or bibliographic priority is claimed.
-- title: Square-Difference-Free Sets beyond the Three-Quarter Barrier
+  author_endorsement: not-contacted
+  note: >-
+    Apache-2.0 Lean 4 formalization registered as PALOMAR-2026-09-19-000006. Supplies
+    the general stopping-word interval-moment criterion, six prime chains, 25-state binary
+    recursion, (5,43) 4,913-point witness, exact polynomial/ladder checkers, and the 3,645-row
+    (19,23) low-support points. This development retains that Apache-2.0 foundation, adds
+    the symbolic K-level linear-hull overlap recursion at (19,23) (K = 10^15), and regenerates
+    the overlap intervals and all nine exact numerical certificates for exponent 0.758077360844.
+    No source-author endorsement is asserted.
+- title: 'Square-Difference-Free Sets beyond the Three-Quarter Barrier'
   authors:
   - Dmitry Krachun
   id: https://arxiv.org/abs/2608.01325v1
   type: paper
-  location: arXiv:2608.01325v1 (2026), Section 2, especially Lemmas 4 and 5.
-  relationship: adapts
-  note: The ranked-block realization, square-base word lifting, and CRT combination follow this construction,
-    using increasing ranks and reverse-rank representatives. The interval-moment criterion and stopping-word
-    proof go beyond the cited lemmas. The paper's full numerical theorem is not formalized, and source-author
-    endorsement is not asserted.
-related_formalizations: []
+  relationship: background
+  author_endorsement: not-contacted
+  note: >-
+    Ranked-block realization, square-base word lifting, and CRT combination ideas
+    underlying the interval-moment framework (Section 2, Lemmas 4 and 5).
+- title: 'Optimization constants in mathematics, constant 4b (Furstenberg-Sarkozy lower bound exponent)'
+  authors:
+  - Terence Tao
+  - Damek Davis
+  - Paata Ivanisvili
+  id: https://github.com/teorth/optimizationproblems/blob/main/constants/4b.md
+  type: web discussion
+  relationship: background
+  author_endorsement: not-contacted
+  note: >-
+    Catalogue fixing the convention for constant 4b (lower bound exponent in the
+    Furstenberg-Sarkozy theorem) and recording prior published and self-archived bounds.
+related_formalizations:
+- id: https://palomar-registry.org/entry?id=PALOMAR-2026-09-19-000006&version=2
+  relationship: builds-on
+  note: Direct Apache-2.0 predecessor proving exponent 0.7580758318008816 (Eric Naslund).
+- id: https://palomar-registry.org/entry?id=PALOMAR-2026-09-19-000006&version=1
+  relationship: builds-on
+  note: Earlier version 1 proving exponent 0.75806746 (Eric Naslund).
 status:
   scope: >-
-    Proved: the general construction and all-large-N criterion; all six prime-chain certificates
-    and moments; all odd free-digit/CRT lifts, with a separate depth at each prime; the full
-    25-state/94-branch binary geometry, all numerical growth rows and the fixed-depth inequality at
-    depth 10^20; the complete actual 4913-point (5,43) witness with depths (3,3) and 3645-point
-    (19,23) witness with depths (3,2), including every first-difference edge and all 1861 plus 3337
-    distinct-width power certificates. The exact exponent 473797394875551/625000000000000 has no
-    remaining certificate assumptions. Comparator selects the criterion and the unconditional
-    numerical result. The sources use Lean v4.35.0-rc2 and the module system.
-    Verification of this version: fresh Lean build, 76 axiom inspections, the bundled lake comparator with Lean, NanoDa and con-ron
-    (both theorems accepted), and leanchecker replays of every module and of the fresh closure of
-    Solution; see verification/README.md.
-    Version 1 (exponent 0.75806746, Lean 4.32.0) was registered as PALOMAR-2026-09-19-000006 from commit
-    e5d693729e23762b063a55015ad79ccaf28a3217; its records remain in verification/. Only the three
-    standard axioms are allowed; two deliberate Challenge placeholders are excluded from proof counts.
+    Two compared theorems (Solution.lean): the general interval-moment criterion
+    SarkozySubmission.interval_moment_bound and the unconditional numerical bound
+    SarkozySubmission.improved_bound for exact rational exponent 189519340211/250000000000
+    (0.758077360844). All nine components are proved in Lean without remaining certificate
+    hypotheses: six prime chains, 25-state binary recursion (depth 10^16), 4,913-row (5,43)
+    witness, and symbolic depth-10^15 (19,23) linear-hull overlap construction (3,645 outer
+    rows, 2,681,725 diff19 edges, 20,855 same19 edges, 72,390 env19 pairs). Threshold N_0
+    is existential and not computed. Only Lean's three standard axioms are used; two
+    deliberate Challenge.lean placeholders are excluded from proof counts.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms:
+  axioms: &id001
   - propext
   - Classical.choice
   - Quot.sound
+  main_results:
+  - declaration: SarkozySubmission.interval_moment_bound
+    file: Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: comparator.json
+  - declaration: SarkozySubmission.improved_bound
+    file: Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: comparator.json
+  known_gaps: >-
+    The threshold N_0 in the asymptotic lower bound is existential and not explicitly
+    bounded. No optimality of the exponent 0.758077360844 is claimed; further gains are
+    possible by optimizing the outer schedule or adding higher-modulus components.
 automation:
   methods:
   - method: agent
     models:
-    - GPT-6 (Codex)
-    framework: Codex
-    tool_setup: Lean 4.32.0 and pinned Mathlib; proof-producing tactics, ordinary decide, and decide +kernel
-      for exact rational computations. No native_decide or custom axioms. See verification/README.md for
-      exact build, axiom, and Comparator coverage.
-    prompting_notes: Human-directed development of the September 2026 formalization of exponent 0.75806746.
-      Agents developed construction lemmas and exact finite numerical/order certificates, with independent
-      statement and witness reviews and root integration.
-  - method: agent
-    models:
-    - Claude Opus 5.5
-    framework: Claude Code
-    tool_setup: Lean v4.35.0-rc2 and pinned Mathlib; ordinary decide and decide +kernel only. No native_decide
-      or custom axioms.
-    prompting_notes: Human-directed October 2026 port to exponent 0.7580758318008816. The agent generalized the
-      odd order checker to per-prime depths, regenerated every finite certificate at higher precision, moved
-      the development to Lean v4.35.0-rc2 and the module system, and revised the manuscript and these files.
-  notes: Eric Naslund directed the research and chose the formalization scope. Codex agents wrote and
-    checked the September Lean development and prepared these files; Claude Code ported it to the current
-    exponent and toolchain. AI assistance is credited here; human review
-    of every proof step is not asserted. The accompanying manuscripts were written by GPT-6-Astra under
-    Eric Naslund's prompting and supervision; Claude Opus 5.5 revised the full manuscript in October 2026. Their opening AI-reading paragraph was supplied verbatim
-    by Eric Naslund; their author and contact are Eric Naslund, naslund.math@gmail.com.
-fidelity:
-  divergences: The interval-moment proof uses stopping words instead of entropy/Stirling estimates, as in the
-    manuscript. Chain contributions are exact 25-decimal rationals with proved moments. Binary seed factor
-    c=1/4 (below the manuscript's 0.3551) is absorbed by a proved depth margin of at least 45. The odd finite
-    geometry uses conservative predecessor bit masks and endpoint cutoffs, with a separate depth at each
-    prime; odd width-power and binary scale-power bounds use two direct 4096th-power endpoint comparisons and
-    an eighth-order logarithm enclosure, cleared to integer polynomial comparisons. The endpoint checker has a
-    general soundness proof for every positive integer degree. Scalar thresholds, chain logarithms and the
-    binary depth use integer square-root ladders. Histogram permutations connect numerical and geometric row
-    orders. The exponent, bases and component powers are those of the manuscript. Every certificate hypothesis
-    is discharged. The simpler companion result is not formalized.
+    - Gemini (Google Antigravity)
+    - Claude (Anthropic, via Google Antigravity)
+    framework: Antigravity
+    tool_setup: >-
+      AI-assisted discovery and Lean 4 formalization of the symbolic K-level linear-hull
+      overlap recursion, exact-integer certificate generation, and independent Python
+      verification on Lean v4.35.0-rc2 and pinned Mathlib. Ordinary decide and decide +kernel
+      only; no native_decide or custom axioms.
+  - method: manual
+    prompting_notes: >-
+      Alexander Stephen Donahue directed the research, scope, licensing audit (ensuring
+      strict Apache-2.0 provenance), and verification checks. Upstream Apache-2.0 modules
+      from PALOMAR-2026-09-19-000006 were developed under Eric Naslund's supervision with
+      Codex (GPT-6) and Claude Code (Claude Opus 5.5) as recorded in the upstream entry.
+  notes: >-
+    AI tools made substantive contributions to the overlap recursion proof, certificate
+    generation, and verification scripts; responsibility for this submission rests with
+    the human author Alexander Stephen Donahue.
 review:
-  status: agent-reviewed
-  reviewers:
-  - Codex (GPT-6)
-  notes: Agent review checked the construction, exact target parameters, compressed odd edge checker,
-    polynomial log checker, histogram transport and unconditional submission statements. Reordered data
-    retain the actual point/start/width tuples. Verification results and selected-statement coverage are
-    recorded in verification/README.md. Version 1 was registered as PALOMAR-2026-09-19-000006; no human
-    peer review is claimed. The October port was reviewed by independent agent passes (semantic audit
-    in SEMANTIC-AUDIT.md).
-alignment:
-  namespace: SarkozySubmission
-  statements:
-  - source: 'Unpublished interval-moment research notes; PROOF.md: self-contained stopping-word proof'
-    lean: SarkozySubmission.interval_moment_bound
-    module: Solution
-    status: proved
-    note: Principal general criterion. Every hypothesis concerns finite alphabet data or numerical parameters;
-      word selection and the entire asymptotic implication are proved.
-  - source: 'Full-result construction and complete finite witnesses; PROOF.md: specialization to the unconditional
-      full exponent'
-    lean: SarkozySubmission.improved_bound
-    module: Solution
-    status: proved
-    note: Unconditional all-large-N exponent 473797394875551/625000000000000. All nine components, including both complete
-      odd witnesses and every binary numerical bound, are proved. The exported theorem assumes no finite-certificate,
-      numerical, lifting or asymptotic assertion.
-acknowledgements: Lean and Mathlib; the Palomar starter project's verification scripts (Apache-2.0).
+  status: self-assessed
+  notes: >-
+    Not externally peer reviewed. Verified via Lean 4 kernel build, standard-axiom audit
+    (Check.lean), independent exact-integer Python witness replay with 6/6 negative
+    controls (scripts/verify_witnesses_independent.py), and GitHub Actions CI / Palomar
+    preflight workflow.
+acknowledgements: >-
+  Eric Naslund for the Apache-2.0 interval-moment Lean 4 formalization
+  (PALOMAR-2026-09-19-000006); Lean and Mathlib contributors; the Palomar starter
+  project verification scripts (Apache-2.0).

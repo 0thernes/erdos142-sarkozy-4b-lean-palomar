@@ -2,6 +2,7 @@ module
 
 public import Sarkozy.OddData215
 public import Sarkozy.OddData437
+public import Sarkozy.Odd437Overlap
 public import Sarkozy.TwoOddTarget
 
 @[expose] public section
@@ -50,7 +51,7 @@ theorem record_odd_interval_of_integer_checks
   rw [hmomC, hmom]
   exact hmoment
 
-/-- An interface for the actual witnesses' two order and two moment checks.
+/-- An interface for the actual witnesses' order/overlap and moment checks.
 All construction and asymptotic steps are supplied by proved library lemmas. -/
 theorem record_exponent_of_actual_odd_checks
     (horder215 : ∀ k l, k ≠ l →
@@ -59,12 +60,22 @@ theorem record_exponent_of_actual_odd_checks
       Odd215.start k + Odd215.width k ≤ Odd215.start l)
     (hmoment215 : (215^6 : ℝ)^targetExponent ≤ (215^3 : ℕ) *
       ∑ k : Fin 4913, ((Odd215.width k : ℝ)/Odd215.denominator)^(componentPowers 6))
-    (horder437 : ∀ k l, k ≠ l →
-      (∀ i, PrimeLowRelated (recordOddPrimes 1 i) (recordOddDepths 1 i)
+    (hdiff19 : ∀ k l, Odd437.point k 0 ≠ Odd437.point l 0 →
+      (∀ i, PrimeLowRelated (recordOddPrimes 1 i) (odd437SingleDepths i)
         (Odd437.point k i : ℤ) (Odd437.point l i : ℤ)) →
       Odd437.start k + Odd437.width k ≤ Odd437.start l)
-    (hmoment437 : (3628411^2 : ℝ)^targetExponent ≤ (3628411 : ℕ) *
-      ∑ k : Fin 3645, ((Odd437.width k : ℝ)/Odd437.denominator)^(componentPowers 7)) :
+    (hsame19 : ∀ k l, k ≠ l → Odd437.point k 0 = Odd437.point l 0 →
+      PrimeLowRelated 23 2 (Odd437.point k 1 : ℤ) (Odd437.point l 1 : ℤ) →
+      200 * Odd437.start k + 187 * Odd437.width k ≤ 200 * Odd437.start l ∧
+      200 * (Odd437.start k + Odd437.width k) ≤ 200 * Odd437.start l + 11 * Odd437.width l)
+    (henv19 : ∀ k l,
+      PrimeLowRelated 19 3 (Odd437.point k 0 : ℤ) (Odd437.point l 0 : ℤ) →
+      2200 * (Odd437.start k + Odd437.width k) ≤
+        2057 * Odd437.denominator + 2600 * Odd437.start l)
+    (hmoment437 : (componentBases 7 : ℝ)^targetExponent ≤ (recordOddFree 1 : ℕ) *
+      ((1 / 5 : ℝ) *
+        (∑ k : Fin 3645, ((Odd437.width k : ℝ)/Odd437.denominator)^(componentPowers 7)) ^
+          (odd437Depth - 1))) :
     LowerBoundExponent targetExponent := by
   obtain ⟨C0,a0,w0,hC0,hgeom0,hord0,hmom0⟩ :=
     record_odd_interval_of_integer_checks 0 4913 Odd215.denominator
@@ -75,13 +86,10 @@ theorem record_exponent_of_actual_odd_checks
           ∑ k : Fin 4913, ((Odd215.width k : ℝ)/Odd215.denominator)^(componentPowers 6)
         simpa only [Nat.cast_pow, Nat.cast_ofNat] using hmoment215)
   obtain ⟨C1,a1,w1,hC1,hgeom1,hord1,hmom1⟩ :=
-    record_odd_interval_of_integer_checks 1 3645 Odd437.denominator
+    record_odd437_interval_of_overlap_checks 3645 Odd437.denominator
       Odd437.point Odd437.start Odd437.width Odd437.denominator_pos
       Odd437.point_bounds Odd437.point_injective Odd437.width_bounds
-      Odd437.endpoint_bound horder437 (by
-        change ((3628411^2 : ℕ) : ℝ)^targetExponent ≤ (3628411 : ℕ) *
-          ∑ k : Fin 3645, ((Odd437.width k : ℝ)/Odd437.denominator)^(componentPowers 7)
-        simpa only [Nat.cast_pow, Nat.cast_ofNat] using hmoment437)
+      Odd437.endpoint_bound hdiff19 hsame19 henv19 hmoment437
   apply target_exponent_of_two_odd_interval_certificates ![C0,C1] ![a0,a1] ![w0,w1]
   · intro i; fin_cases i
     · exact hC0
